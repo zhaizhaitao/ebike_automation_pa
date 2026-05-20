@@ -1,426 +1,381 @@
-# eBike Automation Plugin
+# eBike 固件自动化提测系统 - OpenCode 配置
 
-**版本**: 1.0.0  
-**作者**: Anker Team  
-**描述**: eBike firmware test submission automation system for KD86 and other display models
+> **OpenCode 配置仓库** - 支持 KD86/KD226 eBike 仪表固件的完整自动化提测流程
 
 ---
 
-## 📋 目录
+## 📋 项目简介
 
-- [概述](#概述)
-- [功能特性](#功能特性)
-- [系统架构](#系统架构)
-- [快速开始](#快速开始)
-- [使用方法](#使用方法)
-- [配置说明](#配置说明)
-- [常见问题](#常见问题)
-- [开发指南](#开发指南)
+本仓库提供 **OpenCode** 配置，用于自动化处理 eBike 仪表固件从规格书解析到固件交付的完整流程。
 
----
+### 支持产品
 
-## 概述
+- **KD86_CAN** (ESP32S3 平台)
+- **KD226_UART** (AT32F413 平台)
 
-本插件提供了完整的 eBike 仪表固件自动化提测系统,支持从规格书解析到固件交付的全流程自动化。
+### 核心功能
 
-### 支持的产品
-
-- **KD86_CAN**: ESP32S3 + TFT彩屏 + LVGL + CAN通信
-- **KD226_UART**: AT32F413 + 段码屏 + UART通信
-- *(更多产品可通过配置扩展)*
-
-### 核心目标
-
-- ⏱️ **效率提升 62%**: 单订单处理时间从 120分钟降至 45分钟
-- 🎯 **准确率提升 80%**: 提测错误率从 10% 降至 2%
-- 📊 **可追溯性**: 订单-规格书-源码-固件全流程记录
+1. **规格书智能解析** - CSV 自动解析 + Markdown 生成
+2. **历史订单智能匹配** - 5 维度相似度算法（协议、功能、参数等）
+3. **Git 版本管理** - 自动分支创建和代码追溯
+4. **AI 辅助代码修改** - 自动分析规格差异并生成修改方案
+5. **ESP32S3 专家编译** - ESP-IDF 深度集成，编译错误 AI 诊断
+6. **固件智能打包** - 自动 ZIP 打包（ESP32）+ 多重校验和
+7. **完整流程追溯** - 全生命周期文档记录
 
 ---
 
-## 功能特性
-
-### 🤖 主 Agent: test-submission-orchestrator
-
-自动化编排完整的提测流程(10步):
-
-1. ✅ **规格书处理** - CSV解析 + Markdown生成
-2. 📁 **目录管理** - 自动创建标准化目录结构
-3. 📋 **规格书归档** - 移动和组织规格书文件
-4. 🔍 **智能匹配** - 多维度相似度计算,推荐最佳源码
-5. 📝 **源码选择** - 用户确认或AI辅助决策
-6. 🔧 **源码准备** - 复制代码 + 创建Git分支
-7. 🤖 **AI辅助修改** - 根据差异自动生成代码修改
-8. 🔨 **编译测试** - ESP-IDF/Keil自动编译 + 错误分析
-9. 📦 **固件管理** - 打包/重命名/校验和生成
-10. 📄 **文档生成** - 提测信息 + 订单索引更新
-
-### 🧩 专项 Skills
-
-#### spec-parser
-- CSV规格书解析(支持多种编码)
-- 结构化数据提取
-- Markdown文档生成
-
-#### code-matcher
-- 5维度相似度计算(协议40% + 特殊要求30% + 参数20% + ...)
-- Top 3 推荐 + 对比表生成
-- 差异分析和解释
-
-#### esp32-builder
-- ESP-IDF环境验证
-- ESP32S3项目编译
-- 错误分类和修复建议
-- LVGL/CAN专项支持
-
-#### firmware-packager
-- KD86: ZIP格式打包(含bootloader + partition)
-- AT32/STM32: HEX/BIN格式
-- 标准化命名: `{PRODUCT}-{TYPE}-{SPEC}-{VERSION}-{DATE}`
-- MD5/SHA256校验和
-- 元数据JSON生成
-
----
-
-## 系统架构
-
-```
-ebike-automation/
-├── plugin.json                 # 插件元数据
-├── agents/
-│   └── test-submission-orchestrator.md    # 主Agent
-├── skills/
-│   ├── spec-parser.md          # 规格书解析Skill
-│   ├── code-matcher.md         # 代码匹配Skill
-│   ├── esp32-builder.md        # ESP32编译Skill
-│   └── firmware-packager.md    # 固件打包Skill
-├── scripts/
-│   ├── __init__.py
-│   ├── utils.py                # 工具函数
-│   └── spec_parser.py          # 规格书解析脚本
-└── resources/
-    ├── product_config.yaml     # 产品配置
-    └── test_info_template.md   # 提测信息模板
-```
-
----
-
-## 快速开始
+## 🚀 快速开始
 
 ### 前置要求
 
-1. **Python 3.9+**
-   ```bash
-   python --version
-   ```
+- **OpenCode** 1.4.3+ (独立应用或 VS Code 扩展)
+- **Python** 3.9+
+- **Git** 2.x+
+- **ESP-IDF** v5.1+ (仅 KD86/ESP32S3 订单需要)
 
-2. **ESP-IDF 5.1+** (用于KD86 ESP32项目)
-   ```bash
-   # Windows
-   C:\esp\esp-idf\export.bat
-   idf.py --version
-   ```
+### 安装步骤
 
-3. **Git**
-   ```bash
-   git --version
-   ```
-
-### 安装插件
-
-#### 方式1: Git克隆 (推荐)
+#### 1. 克隆仓库
 
 ```bash
-# Windows
-cd C:\Users\你的用户名\.claude\plugins
-git clone https://your-repo/ebike-automation.git
-
-# Mac/Linux
-cd ~/.claude/plugins
-git clone https://your-repo/ebike-automation.git
+git clone git@github.com:zhaizhaitao/ebike_automation_pa.git
+cd ebike_automation_pa
 ```
 
-#### 方式2: 手动复制
+#### 2. 切换到 OpenCode 分支
 
-1. 将整个 `ebike-automation` 文件夹复制到:
-   - Windows: `C:\Users\你的用户名\.claude\plugins\`
-   - Mac/Linux: `~/.claude/plugins/`
-
-2. 重启 Claude Code
-
-### 验证安装
-
-在 Claude Code 中输入:
-```
-检查 ebike-automation 插件是否加载成功
+```bash
+git checkout opencode-config
 ```
 
-应该能看到 `test-submission-orchestrator` agent 可用。
+#### 3. 启动 OpenCode
+
+```bash
+# 在项目目录中启动 OpenCode
+opencode
+
+# 或直接运行（携带消息）
+opencode "帮我处理 KD86 订单的提测流程"
+```
+
+OpenCode 会自动加载项目级配置：
+- Agent: `test-submission-orchestrator`
+- Skills: `spec-parser`, `code-matcher`, `esp32-builder`, `firmware-packager`
 
 ---
 
-## 使用方法
-
-### 典型工作流程
-
-#### 步骤1: 准备规格书
-
-从ERP下载规格书CSV文件到:
-```
-C:/自动提测订单/temp/规格书.csv
-```
-
-#### 步骤2: 触发自动化
-
-在 Claude Code 中输入以下任一指令:
+## 📂 目录结构
 
 ```
-我下载了一个KD86的规格书到temp目录,帮我处理这个订单的提测流程
-```
-
-或者:
-
-```
-自动化处理这个eBike仪表订单,从规格书到固件打包
-```
-
-或者(如果知道订单号):
-
-```
-处理订单86XC52A00755N0101W的提测,需要编译ESP32固件
-```
-
-#### 步骤3: 跟随交互提示
-
-Agent会引导你完成整个流程,在关键节点请求确认:
-
-1. **规格书解析后** - 确认订单信息是否正确
-2. **相似订单推荐** - 选择Top 3中的哪个作为源码基础
-3. **代码修改计划** - 批准AI生成的修改方案
-4. **编译失败时** - 选择自动修复或手动修复
-5. **固件测试** - 可选的烧录测试
-
-#### 步骤4: 检查输出
-
-完成后,检查生成的文件:
-
-```
-C:/自动提测订单/
-└── KD86_CAN/
-    └── 富士达自行车/
-        └── 86XC52A00755N0101W_CAN-溧水协议-双驱-V1.11_202605201830/
-            ├── 86XC52A00755N0101W_提测信息.md    ← 完整提测文档
-            ├── 规格书/
-            │   ├── 86XC52A00755N0101W.csv
-            │   └── 86XC52A00755N0101W_规格书解析.md
-            ├── 源码/
-            │   └── 86XC52A00755N0101W_CAN-溧水协议-双驱-V1.11/
-            │       └── (完整ESP-IDF项目)
-            └── 固件/
-                ├── KD86-C-755-01W-V2-08-00-02-00-2024-10-21_13-32.zip
-                ├── KD86-C-755-01W-V2-08-00-02-00-2024-10-21_13-32.zip.sha256
-                └── KD86-C-755-01W-V2-08-00-02-00-2024-10-21_13-32.zip.json
+ebike-automation/                    # OpenCode 配置仓库
+├── opencode.json                    # Agent 配置（手动加载）
+├── .opencode/
+│   └── skills/                      # Skills 模块（项目级）
+│       ├── spec-parser.md
+│       ├── code-matcher.md
+│       ├── esp32-builder.md
+│       └── firmware-packager.md
+├── scripts/                         # Python 实现脚本
+│   ├── __init__.py
+│   ├── utils.py
+│   └── spec_parser.py
+├── resources/                       # 配置和模板
+│   ├── product_config.yaml
+│   └── test_info_template.md
+└── README.md                        # 使用文档（本文件）
 ```
 
 ---
 
-## 配置说明
+## 🎯 使用方法
 
-### 产品配置 (product_config.yaml)
+### 方式 1：直接触发完整流程
 
-位置: `resources/product_config.yaml`
+```bash
+opencode "帮我处理 KD86 订单 86XC52A00755N0101W 的提测"
+```
 
-#### 添加新产品型号
+### 方式 2：交互式步骤
+
+```bash
+# 启动 OpenCode
+opencode
+
+# 在会话中输入
+> 我下载了一个 KD86 的规格书到 temp 目录，帮我自动提测
+
+# 或者使用更简洁的命令
+> 自动化处理这个 eBike 仪表订单
+```
+
+### 方式 3：指定 Agent 运行
+
+OpenCode 会根据触发词自动选择 `test-submission-orchestrator` Agent：
+
+**触发词**：
+- "提测"
+- "自动提测"
+- "处理订单"
+- "KD86订单"
+- "ESP32固件"
+- "规格书处理"
+- "firmware submission"
+
+---
+
+## 🔧 配置说明
+
+### 修改 Agent 配置
+
+编辑 `opencode.json`：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "test-submission-orchestrator": {
+      "description": "eBike firmware test submission orchestrator",
+      "mode": "subagent",
+      "model": "inherit",
+      "color": "#22C55E",
+      "prompt": "..."
+    }
+  }
+}
+```
+
+**注意**: OpenCode 的 Agent 是 **项目级配置**，不能通过插件分发。团队成员需要：
+1. 克隆仓库
+2. 在项目目录中运行 OpenCode
+
+### 修改产品配置
+
+编辑 `resources/product_config.yaml`：
 
 ```yaml
 products:
-  - name: "新产品名称"
-    description: "产品描述"
-    chip: "芯片型号"
-    screen: "屏幕类型"
-    interface: "通信接口"
-    protocols:
-      - "支持的协议1"
-      - "支持的协议2"
-    build_tool: "esp-idf" 或 "keil"
-    firmware_format: "zip" 或 "hex"
-```
-
-#### 修改编译工具路径
-
-```yaml
-build_tools:
-  esp-idf:
-    path: "你的ESP-IDF路径/export.bat"
-    default_port: "你的串口号"
-```
-
-#### 修改根目录
-
-```yaml
-directories:
-  root: "你的订单管理根目录"
-  temp: "你的临时文件目录"
+  KD86_CAN:
+    chip: ESP32S3
+    idf_path: C:/esp/esp-idf
+    serial_port: COM3
+    # ...其他配置
 ```
 
 ---
 
-## 常见问题
+## 📚 完整工作流（10步）
 
-### Q1: Agent没有被触发?
+| 步骤 | 功能 | Skills 加载 | 用户确认 |
+|------|------|------------|---------|
+| **Step 0** | 前置检查（Python, ESP-IDF, 目录） | - | - |
+| **Step 1** | 规格书解析 | `spec-parser` | ✅ 确认订单详情 |
+| **Step 2** | 订单目录创建 | - | - |
+| **Step 3** | 规格书归档 | - | - |
+| **Step 4** | 历史订单匹配 | `code-matcher` | ✅ 选择源订单 |
+| **Step 5** | 源码基底确认 | - | ✅ 确认选择 |
+| **Step 6** | 源码准备 + Git 分支 | - | - |
+| **Step 7** | AI 辅助代码修改 | `esp32-builder` | ✅ 批准修改方案 |
+| **Step 8** | 编译 + 测试 | `esp32-builder` | ⚠️ 编译失败时选择修复策略 |
+| **Step 9** | 固件打包 + 校验和 | `firmware-packager` | - |
+| **Step 10** | 提测文档 + 索引更新 | - | ✅ 确认完成 |
 
-**A**: 确保触发词包含以下任一关键词:
-- "提测", "自动提测", "处理订单"
-- "KD86订单", "ESP32固件"
-- "规格书处理", "firmware submission"
+---
 
-### Q2: ESP-IDF编译失败?
+## 🛠️ 故障排查
 
-**A**: 检查:
-1. ESP-IDF环境是否正确配置:
+### OpenCode 未识别 Agent
+
+**症状**: 输入触发词后没有响应
+
+**解决**:
+1. 确认在项目根目录运行 OpenCode
+2. 检查 `opencode.json` 是否存在
+3. 尝试显式调用：
    ```bash
+   opencode --agent test-submission-orchestrator "处理提测"
+   ```
+
+### Skills 未加载
+
+**症状**: Agent 提示找不到 Skill
+
+**解决**:
+1. 确认 `.opencode/skills/` 目录存在
+2. 检查 Skill 文件格式（Markdown + YAML frontmatter）
+3. 查看 OpenCode 日志：
+   ```bash
+   opencode --log-level DEBUG
+   ```
+
+### ESP-IDF 编译失败
+
+**症状**: `idf.py build` 报错
+
+**解决**:
+1. 确认 ESP-IDF 环境已激活：
+   ```bat
    C:\esp\esp-idf\export.bat
-   idf.py --version
    ```
-
-2. 项目结构是否完整:
-   - `CMakeLists.txt`
-   - `sdkconfig`
-   - `main/CMakeLists.txt`
-
-3. 组件依赖是否满足:
+2. 手动测试编译：
    ```bash
-   cd 项目目录
-   idf.py reconfigure
+   cd {订单目录}/源码/{项目名}
+   idf.py build
+   ```
+3. 查看 Agent 生成的修复建议
+
+### Python 脚本导入错误
+
+**症状**: `ModuleNotFoundError: No module named 'scripts'`
+
+**解决**:
+1. 确认在项目根目录运行
+2. 检查 `scripts/__init__.py` 存在
+3. 手动测试：
+   ```bash
+   python -c "from scripts.spec_parser import parse_spec_csv"
    ```
 
-### Q3: 找不到相似的历史订单?
+---
 
-**A**: 
-- 如果是新客户:选择其他客户的相似订单作为参考
-- 如果协议不同:手动指定模板代码
-- 系统会在订单索引中记录所有处理过的订单
+## 📖 Skills 使用示例
 
-### Q4: 固件打包格式不对?
+### 手动调用 Skill（调试用）
 
-**A**: 
-- KD86 (ESP32S3): 必须是 **ZIP 格式**
-- KD226 (AT32): **HEX 格式**
-- 检查 `product_config.yaml` 中的 `firmware_format` 设置
-
-### Q5: 如何手动运行脚本?
-
-**A**: 
 ```bash
-# 解析规格书
-python scripts/spec_parser.py temp/规格书.csv
+# 在 OpenCode 会话中
+> 使用 spec-parser skill 解析 temp/规格书.csv
 
-# 其他脚本类似
+> 使用 code-matcher skill 匹配历史订单
+
+> 使用 esp32-builder skill 编译固件
+
+> 使用 firmware-packager skill 打包固件
 ```
 
 ---
 
-## 开发指南
+## 🔄 与 Claude Code 版本对比
 
-### 扩展新功能
+| 特性 | Claude Code 插件 | OpenCode 配置 |
+|------|------------------|---------------|
+| **Agent 分发** | ✅ 插件自带 | ❌ 手动配置 `opencode.json` |
+| **Skills 分发** | ✅ 插件自带 | ✅ 项目级 `.opencode/skills/` |
+| **安装方式** | 复制到 `~/.claude/plugins/` | `git clone` 项目 |
+| **触发方式** | 自动识别触发词 | 自动识别触发词（相同） |
+| **编排能力** | ✅ Agent 完整编排 | ✅ Agent 完整编排（相同） |
+| **团队分发** | 一次性拷贝 | Git 仓库共享 |
 
-#### 添加新Skill
+**选择建议**:
+- **团队用 OpenCode** → 使用此分支（opencode-config）
+- **团队用 Claude Code** → 切换到 main 分支
 
-1. 创建 `skills/new-skill.md`
-2. 按照标准格式编写Skill内容
-3. 在 Agent 的 `Available Skills` 部分添加说明
-4. 可选:在 `scripts/` 中添加对应的Python实现
+---
 
-#### 添加新Agent
+## 🤝 团队协作
 
-1. 创建 `agents/new-agent.md`
-2. 填写 YAML frontmatter:
-   ```yaml
-   ---
-   name: agent-identifier
-   description: Use this agent when... Examples: <example>...
-   model: inherit
-   color: blue
-   tools: ["Read", "Write", "Bash"]
-   ---
-   ```
+### 新成员上手
 
-3. 编写Agent系统提示词
+```bash
+# 1. 克隆仓库
+git clone git@github.com:zhaizhaitao/ebike_automation_pa.git
+cd ebike_automation_pa
 
-### 调试技巧
+# 2. 切换到 OpenCode 分支
+git checkout opencode-config
 
-#### 查看Agent是否被触发
+# 3. 启动 OpenCode
+opencode
 
-```
-列出当前会话中使用的agents
-```
-
-#### 测试Skill加载
-
-```python
-# 在 Claude Code 中
-load_skill("spec-parser")
-# 查看Skill内容是否正确加载
+# 4. 开始使用
+# 在 OpenCode 中输入："帮我处理 KD86 订单的提测"
 ```
 
-#### 检查配置文件
+### 配置共享
 
-```
-读取 resources/product_config.yaml 并验证格式
+所有配置已存储在仓库中：
+- Agent 定义：`opencode.json`
+- Skills：`.opencode/skills/`
+- Python 脚本：`scripts/`
+- 产品配置：`resources/product_config.yaml`
+
+团队成员无需额外配置，直接使用。
+
+### 更新配置
+
+```bash
+# 拉取最新配置
+git pull origin opencode-config
+
+# OpenCode 自动重新加载配置
 ```
 
 ---
 
-## 更新日志
+## 📝 最佳实践
 
-### v1.0.0 (2026-05-20)
+### 1. 规格书准备
 
-**初始版本发布**:
-- ✅ 主Agent: test-submission-orchestrator
-- ✅ 4个专项Skills (spec-parser, code-matcher, esp32-builder, firmware-packager)
-- ✅ Python脚本支持
-- ✅ 产品配置系统
-- ✅ KD86 ESP32S3 完整支持
-- ✅ KD226 AT32 基础支持
+- 将 CSV 文件放入 `C:/自动提测订单/temp/`
+- 文件名无要求，Agent 会自动识别
 
----
+### 2. 编译环境
 
-## 贡献指南
+- KD86 订单：确保 ESP-IDF 环境已激活
+  ```bat
+  C:\esp\esp-idf\export.bat
+  ```
+- 每次打开新终端都需要重新激活
 
-欢迎贡献代码和建议!
+### 3. Git 提交
 
-### 报告问题
+- Agent 会自动创建 Git 分支和提交
+- 分支命名规范：`{产品}-{规格书号}-{协议简称}`
+- 示例：`KD86-86XC52A00755N0101W-LISHUI`
 
-在团队飞书群或内部Git Issues中反馈:
-- Bug描述
-- 复现步骤
-- 期望行为
-- 实际行为
-- 相关日志
+### 4. 固件交付
 
-### 提交代码
-
-1. Fork本仓库
-2. 创建feature分支: `git checkout -b feature/new-feature`
-3. 提交修改: `git commit -m "Add: new feature description"`
-4. 推送到分支: `git push origin feature/new-feature`
-5. 创建Pull Request
+- 固件自动打包到 `{订单目录}/固件/`
+- 文件名格式：`KD86-C-{规格书简写}-{版本}-{时间戳}.zip`
+- 包含 MD5 和 SHA256 校验和
 
 ---
 
-## 许可证
+## 🐛 已知问题
+
+1. **Windows 路径兼容性**:
+   - 配置中使用 `/` 而非 `\`
+   - Agent 会自动转换
+
+2. **中文路径**:
+   - 支持中文路径和文件名
+   - 确保终端编码为 UTF-8
+
+3. **OpenCode Agent 限制**:
+   - Agent 不能通过插件分发（OpenCode 架构限制）
+   - 必须使用项目级 `opencode.json` 配置
+
+---
+
+## 📞 技术支持
+
+- **GitHub Issues**: https://github.com/zhaizhaitao/ebike_automation_pa/issues
+- **分支**: `opencode-config` (OpenCode 版本) / `main` (Claude Code 版本)
+
+---
+
+## 📜 许可证
 
 MIT License
 
-Copyright (c) 2026 Anker Team
+---
+
+## 🎉 致谢
+
+- **OpenCode** - AI 编程助手基础设施
+- **ESP-IDF** - ESP32 开发框架
+- **Oh-My-OpenAgent** - OpenCode 插件系统
 
 ---
 
-## 联系方式
-
-- **项目负责人**: [姓名]
-- **技术支持**: [邮箱]
-- **问题反馈**: [飞书群 / Git Issues]
-
----
-
-**享受自动化带来的效率提升! 🚀**
+**最后更新**: 2026-05-20
