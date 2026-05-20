@@ -1,0 +1,82 @@
+# eBike Product Configuration
+
+# Supported Products
+products:
+  - name: "KD86_CAN"
+    description: "KD86 CAN Display with ESP32S3"
+    chip: "ESP32S3"
+    screen: "TFT彩屏_LVGL"
+    screen_size: "2.4寸"
+    interface: "CAN"
+    protocols:
+      - "LISHUI_CAN"      # 溧水协议
+      - "BF_CAN"          # BF协议
+      - "ANANDA_CAN"      # 安南达协议
+    build_tool: "esp-idf"
+    firmware_format: "zip"
+    special_features:
+      - "双驱支持"
+      - "双电池支持"
+      - "巡航功能"
+      - "LVGL界面"
+    
+  - name: "KD226_UART"
+    description: "KD226 UART Display with AT32F413"
+    chip: "AT32F413"
+    screen: "段码屏"
+    interface: "UART"
+    protocols:
+      - "KDS"
+      - "5S"
+      - "A1"
+      - "J"
+    build_tool: "keil"
+    firmware_format: "hex"
+    special_features:
+      - "低功耗"
+      - "防水设计"
+
+# Build Tools Configuration
+build_tools:
+  esp-idf:
+    path: "C:/esp/esp-idf/export.bat"
+    build_command: "idf.py build"
+    flash_command: "idf.py -p {port} flash"
+    monitor_command: "idf.py -p {port} monitor"
+    version: "5.1.2"
+    default_port: "COM3"
+    baud_rate: 921600
+    
+  keil:
+    path: "C:/Keil_v5/UV4/UV4.exe"
+    build_args: "-b -j0"
+    version: "5.x"
+
+# Directory Configuration
+directories:
+  root: "C:/自动提测订单"
+  temp: "C:/自动提测订单/temp"
+
+# AI Configuration
+ai:
+  model: "claude-sonnet-4-6"
+  max_tokens: 8000
+  temperature: 0.7
+
+# Naming Conventions
+naming:
+  order_folder: "{spec_number}_{protocol}_{features}-{version}_{timestamp}"
+  firmware_file: "{product}-{chip_type}-{spec_short}-{version}-{timestamp}"
+  git_branch: "{product}-{spec_number}-{protocol_short}"
+  
+# Protocol Families (for similarity matching)
+protocol_families:
+  CAN:
+    - "LISHUI_CAN"
+    - "BF_CAN"
+    - "ANANDA_CAN"
+  UART:
+    - "KDS"
+    - "5S"
+    - "A1"
+    - "J"
