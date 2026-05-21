@@ -1,7 +1,7 @@
 # eBike Automation Plugin
 
 **版本**: 1.0.0  
-**作者**: Anker Team  
+**作者**: Ray 
 **描述**: eBike firmware test submission automation system for KD86 and other display models
 
 ---
@@ -411,15 +411,15 @@ load_skill("spec-parser")
 
 MIT License
 
-Copyright (c) 2026 Anker Team
+Copyright (c) 2026
 
 ---
 
 ## 联系方式
 
-- **项目负责人**: [姓名]
-- **技术支持**: [邮箱]
-- **问题反馈**: [飞书群 / Git Issues]
+- **项目负责人**: Ray
+- **技术支持**: zhairuitao@foxmail.com
+- **问题反馈**: /
 
 ---
 
